@@ -1,20 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { LuArrowLeft, LuArrowRight, LuNotebookPen, LuPlus } from "react-icons/lu";
+import { LuPlus } from "react-icons/lu";
 import type { CareerData } from "@/lib/career";
 import "./CareerTimeline.css";
 
 export default function CareerTimeline({ career }: { career: CareerData }) {
-  const { roles, source, learning = [] } = career;
-  const [page, setPage] = useState(0);
+  const { roles, source } = career;
   const [skill, setSkill] = useState("");
   const [open, setOpen] = useState<string[]>([]);
   const skills = Array.from(new Set(roles.flatMap(role => role.technologies))).sort();
   const visible = roles.filter(role => !skill || role.technologies.includes(skill));
   const allOpen = visible.every(role => open.includes(role.id));
-  const index = page % (learning.length || 1);
-  const entry = learning[index];
 
   return (
     <main className="career-page px-4 pb-16 pt-8 md:px-8 md:pt-12">
@@ -27,31 +24,6 @@ export default function CareerTimeline({ career }: { career: CareerData }) {
           <button onClick={() => window.print()}>Print / PDF</button>
         </div>
       </div>
-
-      {entry && (
-        <section aria-label="Learning notes" className="learning-note my-9 rounded-xl p-5 sm:px-7">
-          <div className="flex items-center justify-between gap-2 text-[#5742b7]">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <LuNotebookPen aria-hidden /> Currently learning
-            </h2>
-            {learning.length > 1 && (
-              <div className="flex items-center">
-                <button aria-label="Previous note" onClick={() => setPage(index + learning.length - 1)}>
-                  <LuArrowLeft />
-                </button>
-                <span className="text-xs tabular-nums">{index + 1} / {learning.length}</span>
-                <button aria-label="Next note" onClick={() => setPage(index + 1)}>
-                  <LuArrowRight />
-                </button>
-              </div>
-            )}
-          </div>
-          <div aria-live="polite" aria-atomic="true">
-            <h3 className="mb-1 mt-2 text-xl font-bold">{entry.title}</h3>
-            <p className="max-w-xl text-[15px] leading-6 text-[#484555]">{entry.note}</p>
-          </div>
-        </section>
-      )}
 
       <section aria-label="Experience" className="mt-9">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">

@@ -6,23 +6,9 @@
 .career-page :is(button, a):hover { color: #5943bd; }
 .career-role button[aria-expanded="true"] svg { transform: rotate(45deg); }
 
-.learning-note {
-  background: radial-gradient(#ded9f4 0.75px, transparent 1px) 0 0 / 12px 12px #f8f7ff;
-}
-
-.learning-note button {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-}
-
-.learning-note button:hover { background: #eae6ff; }
-
 @media print {
   @page { margin: 16mm; }
-  body:has(.career-page) nav, .career-controls, .learning-note { display: none !important; }
+  body:has(.career-page) nav, .career-controls { display: none !important; }
   .career-page { padding: 0 !important; }
   .career-role, .career-details { display: block !important; }
   .career-role { break-inside: avoid; }

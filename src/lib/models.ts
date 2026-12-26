@@ -1,4 +1,5 @@
 import { About, Blog, Social } from "@/types";
+import type { Project } from "./projects";
 import type { CareerData } from "./career";
 import mongoose, { Schema, Document } from "mongoose";
 
@@ -12,6 +13,7 @@ export interface Configs extends Document {
   about: About[];
   blogs: Blog[];
   career?: CareerData;
+  projects?: Project[];
 }
 
 const careerRoleSchema = new Schema({
@@ -28,13 +30,6 @@ const careerRoleSchema = new Schema({
 }, { _id: false });
 
 const careerSchema = new Schema({
-  learning: {
-    type: [new Schema({
-      title: { type: String, required: true },
-      note: { type: String, required: true },
-    }, { _id: false })],
-    default: undefined,
-  },
   source: { type: String, required: true },
   roles: {
     type: [careerRoleSchema],
@@ -47,6 +42,15 @@ const careerSchema = new Schema({
 }, { _id: false });
 
 const configSchema = new Schema<Configs>({
+  projects: {
+    type: [new Schema({
+      name: { type: String, required: true },
+      description: { type: String, required: true },
+      url: { type: String, required: true, match: /^https:\/\// },
+      repo: { type: String, required: true, match: /^https:\/\/github\.com\// },
+    }, { _id: false })],
+    default: undefined,
+  },
   career: { type: careerSchema, required: false },
   resumeLink: { type: String, required: true },
   socials: [

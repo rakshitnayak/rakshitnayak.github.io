@@ -11,7 +11,7 @@ type IntroductionProps = {
 
 export default function Introduction({ labels, configs }: IntroductionProps) {
   return (
-    <section className="home-hero px-4 pb-10 pt-12 md:px-8 md:pb-14 md:pt-20">
+    <section className="home-hero px-4 pb-8 pt-8 md:px-8 md:pb-12 md:pt-12">
       <div className="grid items-center gap-10 md:grid-cols-[1.4fr_0.6fr]">
         <div>
           <p className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#666]">
@@ -36,7 +36,7 @@ export default function Introduction({ labels, configs }: IntroductionProps) {
           </div>
         </div>
 
-        <div className="hero-visual" aria-hidden="true">
+        <div className="hero-visual max-md:!hidden" aria-hidden="true">
           <div className="hero-image-shell">
             <Image src={developerImage} width={280} height={280} alt="" priority />
           </div>
