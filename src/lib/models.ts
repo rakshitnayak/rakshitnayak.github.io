@@ -28,6 +28,13 @@ const careerRoleSchema = new Schema({
 }, { _id: false });
 
 const careerSchema = new Schema({
+  learning: {
+    type: [new Schema({
+      title: { type: String, required: true },
+      note: { type: String, required: true },
+    }, { _id: false })],
+    default: undefined,
+  },
   source: { type: String, required: true },
   roles: {
     type: [careerRoleSchema],

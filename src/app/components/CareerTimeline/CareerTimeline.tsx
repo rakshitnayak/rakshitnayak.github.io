@@ -1,91 +1,109 @@
 "use client";
 
 import { useState } from "react";
+import { LuArrowLeft, LuArrowRight, LuNotebookPen, LuPlus } from "react-icons/lu";
 import type { CareerData } from "@/lib/career";
 import "./CareerTimeline.css";
 
-type ViewMode = "story" | "recruiter" | "developer";
-const viewLabels: Record<ViewMode, string> = {
-  story: "Story", recruiter: "Recruiter", developer: "Developer",
-};
-
 export default function CareerTimeline({ career }: { career: CareerData }) {
-  const { roles: careerRoles, source: careerSource } = career;
-  const technologies = Array.from(new Set(careerRoles.flatMap((role) => role.technologies)));
-  const [viewMode, setViewMode] = useState<ViewMode>("story");
-  const [skill, setSkill] = useState("All skills");
-  const [expanded, setExpanded] = useState<string[]>(careerRoles[0] ? [careerRoles[0].id] : []);
-  const visibleRoles = careerRoles.filter((role) => skill === "All skills" || role.technologies.includes(skill));
-  const allOpen = viewMode !== "story" || visibleRoles.every((role) => expanded.includes(role.id));
+  const { roles, source, learning = [] } = career;
+  const [page, setPage] = useState(0);
+  const [skill, setSkill] = useState("");
+  const [open, setOpen] = useState<string[]>([]);
+  const skills = Array.from(new Set(roles.flatMap(role => role.technologies))).sort();
+  const visible = roles.filter(role => !skill || role.technologies.includes(skill));
+  const allOpen = visible.every(role => open.includes(role.id));
+  const index = page % (learning.length || 1);
+  const entry = learning[index];
 
   return (
-    <main className="career-page px-4 pb-16 pt-8 md:px-8 md:pt-16">
-      <section className="mb-10">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#6e57e0]">The journey so far</p>
-        <h1 className="text-3xl font-bold md:text-5xl">A career in progress<span className="text-[#6e57e0]">.</span></h1>
-        <p className="mt-5 max-w-xl text-sm leading-7 text-[#666] sm:text-base">From commerce experiences at Falabella to delivery planning at Lowe’s. Explore the work, the tools, and the impact along the way.</p>
-        <div className="career-controls mt-6 flex flex-wrap gap-3 text-sm">
-          <a href={careerSource} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#dedede] px-4 py-2 font-semibold hover:border-[#6e57e0]">View on LinkedIn ↗</a>
-          <button type="button" onClick={() => window.print()} className="rounded-full bg-[#6e57e0] px-4 py-2 font-semibold text-white hover:bg-[#5943bd]">Print / save as PDF</button>
+    <main className="career-page px-4 pb-16 pt-8 md:px-8 md:pt-12">
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
+          Career<span className="text-[#6e57e0]">.</span>
+        </h1>
+        <div className="career-controls flex gap-5 text-sm text-[#555]">
+          <a href={source} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <button onClick={() => window.print()}>Print / PDF</button>
         </div>
-      </section>
+      </div>
 
-      <section aria-label="Career highlights" className="mb-10 grid gap-3 sm:grid-cols-2">
-        {careerRoles.slice(0, 2).map((role) => (
-          <div key={role.id} className="rounded-2xl border border-[#e9e5f7] bg-[#f8f6ff] p-5">
-            <p className="text-lg font-bold text-[#5943bd]">{role.impact}</p>
-            <p className="mt-1 text-xs text-[#666]">{role.company} · {role.title}</p>
+      {entry && (
+        <section aria-label="Learning notes" className="learning-note my-9 rounded-xl p-5 sm:px-7">
+          <div className="flex items-center justify-between gap-2 text-[#5742b7]">
+            <h2 className="flex items-center gap-2 text-sm font-semibold">
+              <LuNotebookPen aria-hidden /> Currently learning
+            </h2>
+            {learning.length > 1 && (
+              <div className="flex items-center">
+                <button aria-label="Previous note" onClick={() => setPage(index + learning.length - 1)}>
+                  <LuArrowLeft />
+                </button>
+                <span className="text-xs tabular-nums">{index + 1} / {learning.length}</span>
+                <button aria-label="Next note" onClick={() => setPage(index + 1)}>
+                  <LuArrowRight />
+                </button>
+              </div>
+            )}
           </div>
-        ))}
-      </section>
+          <div aria-live="polite" aria-atomic="true">
+            <h3 className="mb-1 mt-2 text-xl font-bold">{entry.title}</h3>
+            <p className="max-w-xl text-[15px] leading-6 text-[#484555]">{entry.note}</p>
+          </div>
+        </section>
+      )}
 
-      <section aria-label="Timeline options" className="career-controls mb-10 space-y-5">
-        <div className="inline-flex flex-wrap rounded-full border border-[#e5e5e5] bg-[#fafafa] p-1">
-          {(Object.keys(viewLabels) as ViewMode[]).map((mode) => (
-            <button key={mode} type="button" aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)} className={`rounded-full px-4 py-2 text-xs font-semibold ${viewMode === mode ? "bg-black text-white" : "text-[#666] hover:text-black"}`}>{viewLabels[mode]}</button>
-          ))}
+      <section aria-label="Experience" className="mt-9">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Experience</h2>
+          <div className="career-controls flex items-center gap-4 text-sm text-[#555]">
+            <select aria-label="Filter roles by skill" value={skill}
+              onChange={event => setSkill(event.target.value)}
+              className="max-w-40 cursor-pointer appearance-auto bg-transparent py-2">
+              <option value="">All skills</option>
+              {skills.map(value => <option key={value}>{value}</option>)}
+            </select>
+            <button onClick={() => setOpen(allOpen ? [] : visible.map(role => role.id))}>
+              {allOpen ? "Collapse all" : "Expand all"}
+            </button>
+          </div>
         </div>
-        <p className="text-xs text-[#777]">{viewMode === "story" ? "Explore each role at your own pace." : viewMode === "recruiter" ? "See responsibilities and measurable impact at a glance." : "Explore the tools and engineering work behind each role."}</p>
-        <div className="flex flex-wrap gap-2" aria-label="Filter by skill">
-          {["All skills", ...technologies].map((technology) => (
-            <button key={technology} type="button" aria-pressed={skill === technology} onClick={() => { setSkill(technology); if (technology !== "All skills") setExpanded(careerRoles.filter((role) => role.technologies.includes(technology)).map((role) => role.id)); }} className={`rounded-full border px-3 py-1.5 text-xs ${skill === technology ? "border-[#6e57e0] bg-[#f2eeff] text-[#5943bd]" : "border-[#e5e5e5] text-[#666] hover:border-[#6e57e0]"}`}>{technology}</button>
-          ))}
-        </div>
-        <div className="flex items-center justify-between gap-3 text-xs text-[#777]">
-          <p role="status" aria-live="polite">{visibleRoles.length} of {careerRoles.length} roles{skill !== "All skills" ? ` · ${skill}` : ""}</p>
-          <button type="button" onClick={() => { setViewMode("story"); setExpanded(allOpen ? [] : visibleRoles.map((role) => role.id)); }} className="font-semibold text-[#6e57e0] hover:underline">{allOpen ? "Collapse all" : "Expand all"}</button>
-        </div>
+        {roles.map(role => {
+          const expanded = open.includes(role.id);
+          return (
+            <article key={role.id} className="career-role border-t border-[#e8e8e8]" hidden={!visible.includes(role)}>
+              <h3>
+                <button className="flex w-full items-center gap-4 py-5 text-left"
+                  aria-expanded={expanded} aria-controls={role.id}
+                  onClick={() => setOpen(ids => ids.includes(role.id)
+                    ? ids.filter(id => id !== role.id) : [...ids, role.id])}>
+                  <span className="flex flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                    <span>
+                      <span className="block text-lg font-bold">{role.title}</span>
+                      <span className="text-sm text-[#555]">{role.company}</span>
+                    </span>
+                    <span className="text-sm text-[#666]">{role.period}</span>
+                  </span>
+                  <LuPlus aria-hidden className="career-controls shrink-0" />
+                </button>
+              </h3>
+              <div id={role.id} hidden={!expanded} className="career-details pb-6 text-sm leading-6 text-[#4a4a4a]">
+                <p>{role.location}</p>
+                <p className="mt-3 font-bold text-[#5843bd]">{role.impact}</p>
+                <p>{role.summary}</p>
+                <ul className="my-3 list-disc space-y-1 pl-5">
+                  {role.highlights.map(item => <li key={item}>{item}</li>)}
+                </ul>
+                <p className="font-semibold">{role.technologies.join(" · ")}</p>
+              </div>
+            </article>
+          );
+        })}
       </section>
-
-      <section aria-label="Career timeline" className="relative">
-        <div aria-hidden="true" className="absolute bottom-8 left-[11px] top-2 w-px bg-[#dedede] md:left-[15px]" />
-        <div className="space-y-8">
-          {careerRoles.map((role) => {
-            const isOpen = viewMode !== "story" || expanded.includes(role.id);
-            const matches = skill === "All skills" || role.technologies.includes(skill);
-            return (
-              <article className={`career-role relative pl-9 md:pl-12 ${matches ? "" : "hidden"}`} key={role.id}>
-                <span aria-hidden="true" className="absolute left-0 top-1.5 h-6 w-6 rounded-full border-4 border-white shadow-sm md:h-8 md:w-8" style={{ backgroundColor: role.accent }} />
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#777]">{role.period}</p>
-                <h2 className="mt-2 text-xl font-bold md:text-2xl">{role.title}</h2>
-                <p className="mt-1 font-semibold" style={{ color: role.accent }}>{role.company}</p>
-                <p className="mt-2 text-xs leading-5 text-[#777]">{role.location}</p>
-                <p className="mt-3 text-sm leading-6 text-[#555]">{role.summary}</p>
-                <button type="button" aria-expanded={isOpen} aria-controls={`${role.id}-details`} onClick={() => { if (viewMode !== "story") { setViewMode("story"); setExpanded(careerRoles.filter((entry) => entry.id !== role.id).map((entry) => entry.id)); } else setExpanded((current) => current.includes(role.id) ? current.filter((id) => id !== role.id) : [...current, role.id]); }} className="career-controls mt-3 text-xs font-semibold text-[#6e57e0] hover:underline">{isOpen ? "Hide details −" : "Explore this role +"}</button>
-                <div id={`${role.id}-details`} className={`career-details mt-4 rounded-2xl border border-[#ececec] bg-[#fafafa] p-5 ${isOpen ? "" : "hidden"}`}>
-                  <p className="mb-3 text-sm font-bold text-[#444]">{role.impact}</p>
-                  <div className={viewMode === "developer" ? "flex flex-col-reverse gap-5" : "space-y-5"}>
-                    <ul className="list-disc space-y-2 pl-4 text-sm leading-6 text-[#555]">{role.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
-                    <div className="flex flex-wrap gap-2">{role.technologies.map((technology) => <span key={technology} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#555] shadow-sm">{technology}</span>)}</div>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-      <p className="mt-14 border-t border-[#ececec] pt-6 text-sm text-[#777]">The next chapter is still being written. <a href="mailto:rakshitnayak13@gmail.com" className="career-controls font-semibold text-[#6e57e0] hover:underline">Let’s build something together ↗</a></p>
-      <p className="career-print-source">Experience source: {careerSource}</p>
+      <footer className="border-t pt-6 text-sm">
+        <a className="career-controls text-[#5843bd]" href="mailto:rakshitnayak13@gmail.com">Get in touch ↗</a>
+        <span className="hidden print:block">{source}</span>
+      </footer>
     </main>
   );
 }

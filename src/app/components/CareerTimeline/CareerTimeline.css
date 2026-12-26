@@ -1,16 +1,29 @@
-.career-print-source { display: none; }
-.career-page button:focus-visible, .career-page a:focus-visible {
+.career-page :is(button, a, select):focus-visible {
   outline: 2px solid #6e57e0;
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
+
+.career-page :is(button, a):hover { color: #5943bd; }
+.career-role button[aria-expanded="true"] svg { transform: rotate(45deg); }
+
+.learning-note {
+  background: radial-gradient(#ded9f4 0.75px, transparent 1px) 0 0 / 12px 12px #f8f7ff;
+}
+
+.learning-note button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+}
+
+.learning-note button:hover { background: #eae6ff; }
+
 @media print {
   @page { margin: 16mm; }
-  body { background: white; color: black; }
-  body:has(.career-page) nav, body:has(.career-page) header,
-  .career-controls { display: none !important; }
+  body:has(.career-page) nav, .career-controls, .learning-note { display: none !important; }
   .career-page { padding: 0 !important; }
-  .career-role, .career-details, .career-print-source { display: block !important; }
+  .career-role, .career-details { display: block !important; }
   .career-role { break-inside: avoid; }
-  .career-details { background: white !important; }
-  .career-print-source { margin-top: 20px; font-size: 10px; overflow-wrap: anywhere; }
 }

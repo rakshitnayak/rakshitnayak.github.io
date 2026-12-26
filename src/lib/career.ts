@@ -16,7 +16,23 @@ export type CareerRole = {
 export type CareerData = {
   source: string;
   roles: CareerRole[];
+  learning?: { title: string; note: string }[];
 };
+
+export const learningNotes = [
+  {
+    title: "Vibe coding",
+    note: "This page is my experiment in building with AI. I started with three ways to browse my work. After trying them out, I kept one timeline.",
+  },
+  {
+    title: "Giving AI better context",
+    note: "“Make it minimal” leaves a lot open. I’m learning to name what matters first, like keeping the whole career timeline easy to scan.",
+  },
+  {
+    title: "Testing with Playwright",
+    note: "I’m exploring how to turn a bug report into a regression test with AI. The part I check first is whether the test actually catches the original bug.",
+  },
+];
 
 // Keep titles, dates, and achievements aligned with the LinkedIn experience page.
 export const careerRoles: CareerRole[] = [
